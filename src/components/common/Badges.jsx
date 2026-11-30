@@ -16,9 +16,9 @@ const ETAPA = {
 };
 
 const NIVEL = {
-  frio: { label: "Frío", clase: "bg-muted text-muted-foreground" },
-  tibio: { label: "Tibio", clase: "bg-amber-500/15 text-amber-700" },
-  caliente: { label: "Caliente", clase: "bg-destructive/10 text-destructive" },
+  frio: { label: "Interés bajo", clase: "bg-muted text-muted-foreground" },
+  tibio: { label: "Interés medio", clase: "bg-amber-500/15 text-amber-700" },
+  caliente: { label: "Interés alto", clase: "bg-destructive/10 text-destructive" },
 };
 
 const ESTADO = {

@@ -100,7 +100,7 @@ function PanelPage() {
               ))}
             </ul>
           ) : (
-            <p className="py-8 text-center text-sm text-muted-foreground">Nadie marcado como caliente todavía.</p>
+            <p className="py-8 text-center text-sm text-muted-foreground">Todavía no hay interesados con interés alto.</p>
           )}
         </SectionCard>
 

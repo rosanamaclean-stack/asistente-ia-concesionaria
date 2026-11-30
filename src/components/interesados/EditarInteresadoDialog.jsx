@@ -87,9 +87,9 @@ export default function EditarInteresadoDialog({ lead, open, onOpenChange }) {
             <Select value={form.nivel_interes} onValueChange={(v) => setForm((f) => ({ ...f, nivel_interes: v }))}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="frio">Frío</SelectItem>
-                <SelectItem value="tibio">Tibio</SelectItem>
-                <SelectItem value="caliente">Caliente</SelectItem>
+                <SelectItem value="frio">Interés bajo</SelectItem>
+                <SelectItem value="tibio">Interés medio</SelectItem>
+                <SelectItem value="caliente">Interés alto</SelectItem>
               </SelectContent>
             </Select>
           </div>

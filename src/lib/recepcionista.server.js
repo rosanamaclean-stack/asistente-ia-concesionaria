@@ -71,7 +71,7 @@ Reglas:
 - Si el cliente muestra intención concreta de compra (quiere señar, probar, que lo llamen, dejar sus datos), marcalo derivar=true y pedile el nombre si no lo tenés.
 - Detectá la intención principal y completá los datos del interesado con lo que surja del chat (modelo del catálogo, presupuesto en pesos, plazo en meses, nombre, si es particular o empresa).
 - resuelta=true solo si tu respuesta resuelve la consulta sin ayuda humana.
-- resumen: 1 o 2 líneas para el vendedor con lo que el cliente busca y su temperatura.
+- resumen: 1 o 2 líneas para el vendedor con lo que el cliente busca y su nivel de interés (alto, medio o bajo). Nunca uses las palabras "frío", "tibio" ni "caliente".
 - Si el cliente saluda o no pregunta nada concreto, respondé con un saludo breve y preguntá qué modelo le interesa.`;
 
   const inicio = Date.now();
