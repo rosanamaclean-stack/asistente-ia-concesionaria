@@ -1,0 +1,102 @@
+{
+  "name": "Mensaje",
+  "type": "object",
+  "properties": {
+    "conversacion_id": {
+      "type": "string"
+    },
+    "autor": {
+      "type": "string",
+      "enum": [
+        "cliente",
+        "ia",
+        "vendedor"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "purple"
+      ]
+    },
+    "contenido": {
+      "type": "string"
+    },
+    "intencion": {
+      "type": "string",
+      "enum": [
+        "precio",
+        "cuotas",
+        "colores",
+        "stock",
+        "ficha",
+        "otro"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "pink",
+        "green",
+        "yellow",
+        "gray"
+      ]
+    },
+    "fecha": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "espera_segundos": {
+      "type": "number"
+    },
+    "resuelta": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "conversacion_id",
+    "contenido"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

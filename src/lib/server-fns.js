@@ -1,0 +1,261 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireUser } from "@/lib/auth-middleware";
+import { atenderMensaje } from "@/lib/recepcionista.server";
+
+const canalEnum = z.enum(["whatsapp", "instagram", "facebook"]);
+
+/* ---------------- Catálogo ---------------- */
+
+export const listMotos = createServerFn({ method: "GET" }).middleware([requireUser]).handler(async ({ context }) => {
+  const page = await context.getBase44().entities.Moto.list({ sort: "marca", limit: 200 });
+  return page.items || [];
+});
+
+const MotoInput = z.object({
+  modelo: z.string().min(1),
+  marca: z.string().min(1),
+  anio: z.coerce.number().optional(),
+  tipo: z.string().optional(),
+  cilindrada: z.coerce.number().optional(),
+  precio: z.coerce.number().min(0),
+  cuotas: z.coerce.number().optional(),
+  anticipo: z.coerce.number().optional(),
+  cuota_mensual: z.coerce.number().optional(),
+  colores: z.array(z.string()).optional(),
+  stock: z.coerce.number().min(0),
+  descripcion: z.string().optional(),
+  activo: z.boolean().optional(),
+});
+
+export const createMoto = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(MotoInput)
+  .handler(({ data, context }) => context.getBase44().entities.Moto.create(data));
+
+export const updateMoto = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(MotoInput.partial().extend({ id: z.string() }))
+  .handler(({ data: { id, ...patch }, context }) => context.getBase44().entities.Moto.update(id, patch));
+
+export const deleteMoto = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ id: z.string() }))
+  .handler(({ data, context }) => context.getBase44().entities.Moto.delete(data.id));
+
+/* ---------------- Conversaciones ---------------- */
+
+export const listConversaciones = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .validator(z.object({ canal: z.string().optional(), estado: z.string().optional() }).optional())
+  .handler(async ({ data, context }) => {
+    const query = {};
+    if (data?.canal) query.canal = data.canal;
+    if (data?.estado) query.estado = data.estado;
+    const page = await context.getBase44().entities.Conversacion.filter(query, { sort: "-ultima_actividad", limit: 100 });
+    return page.items || [];
+  });
+
+export const getConversacion = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .validator(z.object({ id: z.string() }))
+  .handler(async ({ data, context }) => {
+    const b = context.getBase44();
+    const conversacion = await b.entities.Conversacion.get(data.id).catch((error) => {
+      if (error?.status === 404) return null;
+      throw error;
+    });
+    if (!conversacion) return null;
+    const [mensajes, vendedores] = await Promise.all([
+      b.entities.Mensaje.filter({ conversacion_id: data.id }, { sort: "fecha", limit: 200 }),
+      b.entities.Vendedor.list({ sort: "nombre", limit: 50 }),
+    ]);
+    const interesado = conversacion.interesado_id
+      ? await b.entities.Interesado.get(conversacion.interesado_id).catch(() => null)
+      : null;
+    return { conversacion, mensajes: mensajes.items || [], interesado, vendedores: vendedores.items || [] };
+  });
+
+export const crearConversacion = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ canal: canalEnum, contacto_nombre: z.string().min(1).max(80), texto: z.string().min(1).max(1000) }))
+  .handler(async ({ data, context }) => {
+    const b = context.getBase44();
+    const conversacion = await b.entities.Conversacion.create({
+      canal: data.canal,
+      contacto_nombre: data.contacto_nombre,
+      contacto_handle: data.contacto_nombre,
+      estado: "abierta",
+      ultima_actividad: new Date().toISOString(),
+    });
+    await atenderMensaje(b, conversacion, data.texto);
+    return { id: conversacion.id };
+  });
+
+export const enviarMensaje = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ conversacion_id: z.string(), texto: z.string().min(1).max(1000) }))
+  .handler(async ({ data, context }) => {
+    const b = context.getBase44();
+    const conversacion = await b.entities.Conversacion.get(data.conversacion_id);
+    const resultado = await atenderMensaje(b, conversacion, data.texto);
+    return { mensaje: resultado.mensaje, espera: resultado.espera };
+  });
+
+/* ---------------- Interesados ---------------- */
+
+export const listInteresados = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .validator(
+    z.object({ q: z.string().optional(), etapa: z.string().optional(), nivel: z.string().optional(), canal: z.string().optional() }).optional(),
+  )
+  .handler(async ({ data, context }) => {
+    const query = {};
+    if (data?.etapa) query.etapa = data.etapa;
+    if (data?.nivel) query.nivel_interes = data.nivel;
+    if (data?.canal) query.canal = data.canal;
+    if (data?.q) {
+      const rx = { $regex: data.q, $options: "i" };
+      query.$or = [{ nombre: rx }, { modelo_interes: rx }, { resumen: rx }];
+    }
+    const page = await context.getBase44().entities.Interesado.filter(query, { sort: "-fecha_contacto", limit: 200 });
+    return page.items || [];
+  });
+
+export const updateInteresado = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      id: z.string(),
+      nombre: z.string().optional(),
+      telefono: z.string().optional(),
+      modelo_interes: z.string().optional(),
+      presupuesto: z.coerce.number().optional(),
+      plazo_meses: z.coerce.number().optional(),
+      nivel_interes: z.string().optional(),
+      etapa: z.string().optional(),
+      tipo_cliente: z.string().optional(),
+      notas: z.string().optional(),
+      proximo_seguimiento: z.string().optional(),
+    }),
+  )
+  .handler(({ data: { id, ...patch }, context }) => context.getBase44().entities.Interesado.update(id, patch));
+
+export const derivarInteresado = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ id: z.string(), vendedor_id: z.string() }))
+  .handler(async ({ data, context }) => {
+    const b = context.getBase44();
+    const [interesado, vendedor] = await Promise.all([
+      b.entities.Interesado.get(data.id),
+      b.entities.Vendedor.get(data.vendedor_id),
+    ]);
+    const actualizado = await b.entities.Interesado.update(data.id, {
+      vendedor_id: vendedor.id,
+      vendedor_nombre: vendedor.nombre,
+      etapa: "derivado",
+    });
+    if (interesado.conversacion_id) {
+      await b.entities.Conversacion.update(interesado.conversacion_id, { estado: "derivada", derivada: true }).catch(() => null);
+    }
+    return actualizado;
+  });
+
+/* ---------------- Equipo ---------------- */
+
+export const listVendedores = createServerFn({ method: "GET" }).middleware([requireUser]).handler(async ({ context }) => {
+  const page = await context.getBase44().entities.Vendedor.list({ sort: "nombre", limit: 100 });
+  return page.items || [];
+});
+
+export const saveVendedor = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      id: z.string().optional(),
+      nombre: z.string().min(1),
+      email: z.string().optional(),
+      telefono: z.string().optional(),
+      especialidad: z.string().optional(),
+      activo: z.boolean().optional(),
+    }),
+  )
+  .handler(({ data: { id, ...datos }, context }) => {
+    const b = context.getBase44();
+    return id ? b.entities.Vendedor.update(id, datos) : b.entities.Vendedor.create(datos);
+  });
+
+/* ---------------- Panel ---------------- */
+
+const filas = (rows) => (Array.isArray(rows) ? rows : []);
+const clave = (row, campo) => String(row[campo] ?? row._id ?? "");
+const cantidad = (row) => Number(row.count ?? row.total ?? 0);
+
+export const getPanel = createServerFn({ method: "GET" }).middleware([requireUser]).handler(async ({ context }) => {
+  const b = context.getBase44();
+  const ahora = new Date();
+  const diaLocal = ahora.toLocaleDateString("en-CA", { timeZone: "America/Buenos_Aires" });
+  const inicioDia = new Date(`${diaLocal}T00:00:00-03:00`);
+  const hace24 = new Date(ahora.getTime() - 24 * 3600 * 1000);
+  const hace7 = new Date(ahora.getTime() - 7 * 86400 * 1000);
+  const hoy = diaLocal;
+
+  const [contactosHoy, contactosSemana, mensajesHoy, porCanal, resueltas, derivadas, recientes, intenciones, etapas, calientes, seguimientos, espera] =
+    await Promise.all([
+      b.entities.Interesado.count({ fecha_contacto: { $gte: inicioDia.toISOString() } }),
+      b.entities.Interesado.count({ fecha_contacto: { $gte: hace7.toISOString() } }),
+      b.entities.Mensaje.count({ fecha: { $gte: inicioDia.toISOString() } }),
+      b.entities.Conversacion.aggregate({ query: {}, groupBy: "canal" }),
+      b.entities.Conversacion.count({ resuelta: true }),
+      b.entities.Conversacion.count({ derivada: true }),
+      b.entities.Mensaje.filter({ fecha: { $gte: hace24.toISOString() } }, { sort: "fecha", limit: 500 }),
+      b.entities.Mensaje.aggregate({ query: { autor: "cliente" }, groupBy: "intencion" }),
+      b.entities.Interesado.aggregate({ query: {}, groupBy: "etapa" }),
+      b.entities.Interesado.filter({ nivel_interes: "caliente", etapa: { $nin: ["ganado", "perdido"] } }, { sort: "-fecha_contacto", limit: 4 }),
+      b.entities.Interesado.filter({ etapa: { $nin: ["ganado", "perdido"] }, proximo_seguimiento: { $lte: hoy } }, { sort: "proximo_seguimiento", limit: 4 }),
+      b.entities.Mensaje.aggregate({ query: { autor: "ia" }, avg: ["espera_segundos"] }),
+    ]);
+
+  const canales = filas(porCanal?.rows).map((r) => ({
+    name: { whatsapp: "WhatsApp", instagram: "Instagram", facebook: "Facebook" }[clave(r, "canal")] || clave(r, "canal"),
+    value: cantidad(r),
+  }));
+
+  const conteoEtapas = Object.fromEntries(filas(etapas?.rows).map((r) => [clave(r, "etapa"), cantidad(r)]));
+  const contactosTotales = filas(etapas?.rows).reduce((acc, r) => acc + cantidad(r), 0) || contactosSemana;
+
+  const horas = [];
+  for (let i = 23; i >= 0; i--) {
+    const h = new Date(ahora.getTime() - i * 3600 * 1000);
+    horas.push({ key: h.getHours(), hora: `${String(h.getHours()).padStart(2, "0")}:00`, mensajes: 0 });
+  }
+  (recientes?.items || []).forEach((m) => {
+    const fecha = new Date(m.fecha);
+    if (Number.isNaN(fecha.getTime())) return;
+    const slot = horas.find((h) => h.key === fecha.getHours());
+    if (slot) slot.mensajes += 1;
+  });
+
+  const promedio = filas(espera?.rows)[0];
+  const segundos = Number(promedio?.avg_espera_segundos ?? promedio?.avg ?? 0);
+
+  return {
+    contactos: { hoy: contactosHoy, semana: contactosSemana },
+    mensajes: { hoy: mensajesHoy, porHora: horas.map(({ hora, mensajes }) => ({ hora, mensajes })) },
+    respuestaPromedio: segundos >= 60 ? `${Math.round(segundos / 60)} min` : `${Math.max(Math.round(segundos), 0)} s`,
+    resueltas: { resueltas, derivadas },
+    canales,
+    conversion: [
+      { label: "Contactos", value: contactosTotales },
+      { label: "Calificados", value: (conteoEtapas.calificado || 0) + (conteoEtapas.derivado || 0) + (conteoEtapas.negociacion || 0) + (conteoEtapas.ganado || 0) },
+      { label: "Derivados a vendedor", value: (conteoEtapas.derivado || 0) + (conteoEtapas.negociacion || 0) + (conteoEtapas.ganado || 0) },
+      { label: "Ventas cerradas", value: conteoEtapas.ganado || 0 },
+    ],
+    intenciones: filas(intenciones?.rows)
+      .map((r) => ({ intencion: { precio: "Precio", cuotas: "Cuotas", colores: "Colores", stock: "Stock", ficha: "Ficha técnica", otro: "Otras" }[clave(r, "intencion")] || clave(r, "intencion"), total: cantidad(r) }))
+      .sort((a, b2) => b2.total - a.total)
+      .slice(0, 5),
+    calientes: calientes.items || [],
+    seguimientos: seguimientos.items || [],
+  };
+});

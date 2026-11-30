@@ -1,0 +1,115 @@
+{
+  "name": "Moto",
+  "type": "object",
+  "properties": {
+    "modelo": {
+      "type": "string"
+    },
+    "marca": {
+      "type": "string"
+    },
+    "anio": {
+      "type": "number"
+    },
+    "tipo": {
+      "type": "string",
+      "enum": [
+        "Calle",
+        "Trabajo",
+        "Scooter",
+        "Enduro",
+        "Deportiva"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "pink",
+        "yellow",
+        "red"
+      ]
+    },
+    "cilindrada": {
+      "type": "number"
+    },
+    "precio": {
+      "type": "number"
+    },
+    "cuotas": {
+      "type": "number"
+    },
+    "anticipo": {
+      "type": "number"
+    },
+    "cuota_mensual": {
+      "type": "number"
+    },
+    "colores": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "stock": {
+      "type": "number"
+    },
+    "descripcion": {
+      "type": "string"
+    },
+    "imagen": {
+      "type": "string"
+    },
+    "activo": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "modelo",
+    "marca",
+    "precio",
+    "stock"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

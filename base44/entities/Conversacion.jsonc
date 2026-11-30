@@ -1,0 +1,107 @@
+{
+  "name": "Conversacion",
+  "type": "object",
+  "properties": {
+    "canal": {
+      "type": "string",
+      "enum": [
+        "whatsapp",
+        "instagram",
+        "facebook"
+      ],
+      "enumColors": [
+        "green",
+        "pink",
+        "blue"
+      ]
+    },
+    "contacto_nombre": {
+      "type": "string"
+    },
+    "contacto_handle": {
+      "type": "string"
+    },
+    "interesado_id": {
+      "type": "string"
+    },
+    "estado": {
+      "type": "string",
+      "enum": [
+        "abierta",
+        "esperando",
+        "derivada",
+        "cerrada"
+      ],
+      "enumColors": [
+        "blue",
+        "yellow",
+        "purple",
+        "gray"
+      ]
+    },
+    "intencion": {
+      "type": "string"
+    },
+    "ultimo_mensaje": {
+      "type": "string"
+    },
+    "ultima_actividad": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "resuelta": {
+      "type": "boolean",
+      "default": false
+    },
+    "derivada": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "canal"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
