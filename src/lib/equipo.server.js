@@ -19,8 +19,12 @@ export async function resolverAcceso(context) {
   if (ficha) {
     const actual = user?.rol_equipo ?? user?.data?.rol_equipo ?? null;
     const deseado = ficha.rol || "vendedor";
-    if (actual !== deseado) {
-      await b.asServiceRole.entities.User.update(user.id, { rol_equipo: deseado }).catch(() => null);
+    const cambios = {};
+    if (actual !== deseado) cambios.rol_equipo = deseado;
+    const rolPlataforma = deseado === "administrador" ? "admin" : "user";
+    if (user?.role !== rolPlataforma) cambios.role = rolPlataforma;
+    if (Object.keys(cambios).length) {
+      await b.asServiceRole.entities.User.update(user.id, cambios).catch(() => null);
     }
   }
 
@@ -42,5 +46,7 @@ export async function sincronizarRolUsuario(base44, email, rol) {
   const page = await base44.asServiceRole.entities.User.filter({ email: limpio }, { limit: 1 }).catch(() => null);
   const usuario = (page?.items || [])[0];
   if (!usuario) return;
-  await base44.asServiceRole.entities.User.update(usuario.id, { rol_equipo: rol }).catch(() => null);
+  await base44.asServiceRole.entities.User
+    .update(usuario.id, { rol_equipo: rol, role: rol === "administrador" ? "admin" : "user" })
+    .catch(() => null);
 }
