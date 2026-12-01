@@ -24,6 +24,9 @@
     "interesado_id": {
       "type": "string"
     },
+    "vendedor_email": {
+      "type": "string"
+    },
     "estado": {
       "type": "string",
       "enum": [
@@ -68,8 +71,16 @@
           "created_by_id": "{{user.id}}"
         },
         {
+          "data.vendedor_email": "{{user.email}}"
+        },
+        {
           "user_condition": {
             "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "data.rol_equipo": "administrador"
           }
         }
       ]
@@ -83,6 +94,11 @@
           "user_condition": {
             "role": "admin"
           }
+        },
+        {
+          "user_condition": {
+            "data.rol_equipo": "administrador"
+          }
         }
       ]
     },
@@ -92,16 +108,33 @@
           "created_by_id": "{{user.id}}"
         },
         {
+          "data.vendedor_email": "{{user.email}}"
+        },
+        {
           "user_condition": {
             "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "data.rol_equipo": "administrador"
           }
         }
       ]
     },
     "delete": {
-      "user_condition": {
-        "role": "admin"
-      }
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "data.rol_equipo": "administrador"
+          }
+        }
+      ]
     }
   }
 }

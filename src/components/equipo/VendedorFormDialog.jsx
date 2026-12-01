@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { saveVendedor } from "@/lib/server-fns";
 
 export default function VendedorFormDialog({ vendedor, open, onOpenChange }) {
@@ -17,6 +18,7 @@ export default function VendedorFormDialog({ vendedor, open, onOpenChange }) {
     email: vendedor?.email || "",
     telefono: vendedor?.telefono || "",
     especialidad: vendedor?.especialidad || "",
+    rol: vendedor?.rol || "vendedor",
     activo: vendedor?.activo ?? true,
   });
   const guardar = useServerFn(saveVendedor);
@@ -30,7 +32,7 @@ export default function VendedorFormDialog({ vendedor, open, onOpenChange }) {
       onOpenChange(false);
       await router.invalidate();
     },
-    onError: () => toast.error("No se pudo guardar. Probá de nuevo."),
+    onError: (error) => toast.error(error?.message || "No se pudo guardar. Probá de nuevo."),
   });
 
   return (
@@ -46,11 +48,21 @@ export default function VendedorFormDialog({ vendedor, open, onOpenChange }) {
             <Input value={form.nombre} onChange={set("nombre")} placeholder="Sofía Aguirre" />
           </div>
           <div>
-            <Label className="mb-1.5 block text-sm">Email de acceso</Label>
+            <Label className="mb-1.5 block text-sm">Usuario (email de acceso)</Label>
             <Input value={form.email} onChange={set("email")} placeholder="sofia@motosdelsur.com.ar" />
             <p className="mt-1 text-xs text-muted-foreground">
-              El mismo email con el que la persona inicia sesión: así ve sólo sus interesados.
+              El mismo email con el que la persona inicia sesión en la app.
             </p>
+          </div>
+          <div>
+            <Label className="mb-1.5 block text-sm">Rol en la app</Label>
+            <Select value={form.rol} onValueChange={(v) => setForm((f) => ({ ...f, rol: v }))}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="vendedor">Vendedor · ve sólo lo que se le deriva</SelectItem>
+                <SelectItem value="administrador">Administrador · ve todo y gestiona el equipo</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
           <div>
             <Label className="mb-1.5 block text-sm">Teléfono</Label>
@@ -70,7 +82,11 @@ export default function VendedorFormDialog({ vendedor, open, onOpenChange }) {
         </div>
 
         <DialogFooter>
-          <Button onClick={() => mutation.mutate()} disabled={mutation.isPending || !form.nombre.trim()} className="gap-2">
+          <Button
+            onClick={() => mutation.mutate()}
+            disabled={mutation.isPending || !form.nombre.trim() || !form.email.trim()}
+            className="gap-2"
+          >
             {mutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
             Guardar
           </Button>

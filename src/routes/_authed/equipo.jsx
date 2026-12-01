@@ -1,15 +1,19 @@
 import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Mail, Phone, Plus, UserCog } from "lucide-react";
 import PageHeader from "@/components/layout/PageHeader";
 import VendedorFormDialog from "@/components/equipo/VendedorFormDialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { listVendedores } from "@/lib/server-fns";
+import { getMiAcceso, listVendedores } from "@/lib/server-fns";
 
 export const Route = createFileRoute("/_authed/equipo")({
   ssr: false,
-  loader: () => listVendedores(),
+  loader: async () => {
+    const acceso = await getMiAcceso();
+    if (!acceso.esAdmin) throw redirect({ to: "/" });
+    return listVendedores();
+  },
   head: () => ({ meta: [{ title: "Equipo · Recepción IA" }] }),
   component: EquipoPage,
 });
@@ -32,8 +36,8 @@ function EquipoPage() {
       />
 
       <div className="mb-4 rounded-xl border border-border bg-muted/40 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
-        El administrador ve todas las conversaciones e interesados. Cada vendedor inicia sesión con su email de acceso y
-        ve únicamente los interesados y chats que se le derivan.
+        El rol se asigna por email: con rol Administrador la persona ve todas las conversaciones e interesados y gestiona
+        el equipo; con rol Vendedor ve únicamente los interesados y chats que se le derivan.
       </div>
 
       {vendedores.length === 0 ? (
@@ -56,13 +60,27 @@ function EquipoPage() {
                     <p className="text-xs text-muted-foreground">{v.especialidad || "Ventas"}</p>
                   </div>
                 </div>
-                <Badge variant="outline" className={`border-0 ${v.activo ? "bg-emerald-500/10 text-emerald-600" : "bg-muted text-muted-foreground"}`}>
-                  {v.activo ? "Activo" : "Inactivo"}
-                </Badge>
+                <div className="flex shrink-0 flex-col items-end gap-1">
+                  <Badge
+                    variant="outline"
+                    className={`border-0 ${
+                      v.rol === "administrador"
+                        ? "bg-violet-500/10 text-violet-600"
+                        : "bg-sky-500/10 text-sky-600"
+                    }`}
+                  >
+                    {v.rol === "administrador" ? "Administrador" : "Vendedor"}
+                  </Badge>
+                  <Badge variant="outline" className={`border-0 ${v.activo ? "bg-emerald-500/10 text-emerald-600" : "bg-muted text-muted-foreground"}`}>
+                    {v.activo ? "Activo" : "Inactivo"}
+                  </Badge>
+                </div>
               </div>
 
               <div className="mt-4 space-y-1.5 text-xs text-muted-foreground">
-                {v.email && <p className="flex items-center gap-1.5"><Mail className="h-3.5 w-3.5" /> {v.email}</p>}
+                <p className="flex items-center gap-1.5">
+                  <Mail className="h-3.5 w-3.5" /> {v.email || "Sin email de acceso"}
+                </p>
                 {v.telefono && <p className="flex items-center gap-1.5"><Phone className="h-3.5 w-3.5" /> {v.telefono}</p>}
               </div>
 

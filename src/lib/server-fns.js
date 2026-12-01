@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
 import { atenderMensaje } from "@/lib/recepcionista.server";
+import { resolverAcceso, requerirAdmin, sincronizarRolUsuario } from "@/lib/equipo.server";
 
 const canalEnum = z.enum(["whatsapp", "instagram", "facebook"]);
 
@@ -145,6 +146,7 @@ export const derivarInteresado = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .validator(z.object({ id: z.string(), vendedor_id: z.string() }))
   .handler(async ({ data, context }) => {
+    await requerirAdmin(context);
     const b = context.getBase44();
     const [interesado, vendedor] = await Promise.all([
       b.entities.Interesado.get(data.id),
@@ -186,16 +188,33 @@ export const saveVendedor = createServerFn({ method: "POST" })
     z.object({
       id: z.string().optional(),
       nombre: z.string().min(1),
-      email: z.string().optional(),
+      email: z.string().email(),
       telefono: z.string().optional(),
       especialidad: z.string().optional(),
+      rol: z.enum(["administrador", "vendedor"]).optional(),
       activo: z.boolean().optional(),
     }),
   )
-  .handler(({ data: { id, ...datos }, context }) => {
+  .handler(async ({ data: { id, ...datos }, context }) => {
+    await requerirAdmin(context);
     const b = context.getBase44();
-    return id ? b.entities.Vendedor.update(id, datos) : b.entities.Vendedor.create(datos);
+    const email = datos.email.trim().toLowerCase();
+    const previo = id ? await b.asServiceRole.entities.Vendedor.get(id).catch(() => null) : null;
+    const ficha = id
+      ? await b.entities.Vendedor.update(id, { ...datos, email })
+      : await b.entities.Vendedor.create({ ...datos, email });
+
+    if (previo?.email && previo.email !== email) {
+      await sincronizarRolUsuario(b, previo.email, null);
+    }
+    await sincronizarRolUsuario(b, email, ficha.rol || "vendedor");
+    return ficha;
   });
+
+export const getMiAcceso = createServerFn({ method: "GET" }).middleware([requireUser]).handler(async ({ context }) => {
+  const { esAdmin, rol, ficha } = await resolverAcceso(context);
+  return { esAdmin, rol, nombre: ficha?.nombre || null, email: ficha?.email || null };
+});
 
 /* ---------------- Panel ---------------- */
 

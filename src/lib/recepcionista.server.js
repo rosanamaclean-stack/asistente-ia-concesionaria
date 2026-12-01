@@ -42,6 +42,7 @@ export async function atenderMensaje(base44, conversacion, texto) {
 
   await base44.entities.Mensaje.create({
     conversacion_id: conversacion.id,
+    vendedor_email: conversacion.vendedor_email || undefined,
     autor: "cliente",
     contenido: texto,
     fecha: ahora,
@@ -86,6 +87,7 @@ Reglas:
 
   await base44.entities.Mensaje.create({
     conversacion_id: conversacion.id,
+    vendedor_email: conversacion.vendedor_email || undefined,
     autor: "ia",
     contenido,
     intencion: respuesta?.intencion || "otro",
@@ -115,6 +117,7 @@ Reglas:
     interesado = await base44.entities.Interesado.create({
       nombre: respuesta?.nombre || conversacion.contacto_nombre || "Contacto sin nombre",
       canal: conversacion.canal,
+      vendedor_email: conversacion.vendedor_email || undefined,
       fecha_contacto: ahora,
       proximo_seguimiento: seguimiento,
       etapa: respuesta?.derivar ? "calificado" : "nuevo",

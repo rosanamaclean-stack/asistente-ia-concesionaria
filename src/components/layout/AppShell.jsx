@@ -13,15 +13,17 @@ const NAV = [
   { label: "Equipo", to: "/equipo", icon: UserCog },
 ];
 
-export default function AppShell({ children }) {
+export default function AppShell({ children, acceso }) {
   const [open, setOpen] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const esAdmin = !!acceso?.esAdmin;
+  const rolTexto = esAdmin ? "Administrador" : acceso?.rol === "vendedor" ? "Vendedor" : "Sin ficha en Equipo";
 
   const nav = (
     <nav className="flex-1 space-y-1 px-3">
-      {NAV.map((item) => {
+      {NAV.filter((item) => item.to !== "/equipo" || esAdmin).map((item) => {
         const active = item.exact ? pathname === item.to : pathname.startsWith(item.to);
         return (
           <Link
@@ -62,6 +64,9 @@ export default function AppShell({ children }) {
           <div className="mb-2 px-3 py-1">
             <p className="truncate text-sm font-medium text-sidebar-foreground">{user?.full_name || "Equipo comercial"}</p>
             <p className="truncate text-[11px] text-sidebar-foreground/50">{user?.email || ""}</p>
+            <p className="mt-1 inline-flex rounded-full bg-sidebar-accent px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-sidebar-foreground/70">
+              {rolTexto}
+            </p>
           </div>
           <button
             onClick={async () => { await logout(); navigate({ to: "/login" }); }}
