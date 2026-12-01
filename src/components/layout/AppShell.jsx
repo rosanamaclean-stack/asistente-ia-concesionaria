@@ -1,5 +1,5 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
-import { LayoutDashboard, MessagesSquare, Users, Bike, UserCog, LogOut, Menu, X } from "lucide-react";
+import { LayoutDashboard, MessagesSquare, Users, Bike, UserCog, LogOut, Menu, X, MessageCircle } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/lib/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 const NAV = [
   { label: "Panel", to: "/", icon: LayoutDashboard, exact: true },
   { label: "Conversaciones", to: "/conversaciones", icon: MessagesSquare },
+  { label: "WhatsApp", to: "/whatsapp", icon: MessageCircle },
   { label: "Interesados", to: "/interesados", icon: Users },
   { label: "Catálogo", to: "/catalogo", icon: Bike },
   { label: "Equipo", to: "/equipo", icon: UserCog },
