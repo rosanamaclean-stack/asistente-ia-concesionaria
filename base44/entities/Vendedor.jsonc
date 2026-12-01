@@ -14,23 +14,41 @@
     "especialidad": {
       "type": "string"
     },
+    "rol": {
+      "type": "string",
+      "enum": [
+        "administrador",
+        "vendedor"
+      ],
+      "enumColors": [
+        "purple",
+        "blue"
+      ],
+      "default": "vendedor"
+    },
     "activo": {
       "type": "boolean",
       "default": true
     }
   },
   "required": [
-    "nombre"
+    "nombre",
+    "email"
   ],
   "rls": {
     "read": {
       "$or": [
         {
-          "created_by_id": "{{user.id}}"
+          "data.email": "{{user.email}}"
         },
         {
           "user_condition": {
             "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "data.rol_equipo": "administrador"
           }
         }
       ]
@@ -38,11 +56,13 @@
     "create": {
       "$or": [
         {
-          "created_by_id": "{{user.id}}"
+          "user_condition": {
+            "role": "admin"
+          }
         },
         {
           "user_condition": {
-            "role": "admin"
+            "data.rol_equipo": "administrador"
           }
         }
       ]
@@ -50,19 +70,30 @@
     "update": {
       "$or": [
         {
-          "created_by_id": "{{user.id}}"
+          "user_condition": {
+            "role": "admin"
+          }
         },
         {
           "user_condition": {
-            "role": "admin"
+            "data.rol_equipo": "administrador"
           }
         }
       ]
     },
     "delete": {
-      "user_condition": {
-        "role": "admin"
-      }
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "data.rol_equipo": "administrador"
+          }
+        }
+      ]
     }
   }
 }
