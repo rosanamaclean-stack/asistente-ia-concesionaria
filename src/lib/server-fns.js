@@ -48,11 +48,14 @@ export const deleteMoto = createServerFn({ method: "POST" })
 
 export const listConversaciones = createServerFn({ method: "GET" })
   .middleware([requireUser])
-  .validator(z.object({ canal: z.string().optional(), estado: z.string().optional() }).optional())
+  .validator(
+    z.object({ canal: z.string().optional(), estado: z.string().optional(), interesado: z.string().optional() }).optional(),
+  )
   .handler(async ({ data, context }) => {
     const query = {};
     if (data?.canal) query.canal = data.canal;
     if (data?.estado) query.estado = data.estado;
+    if (data?.interesado) query.interesado_id = data.interesado;
     const page = await context.getBase44().entities.Conversacion.filter(query, { sort: "-ultima_actividad", limit: 100 });
     return page.items || [];
   });
@@ -161,16 +164,19 @@ export const derivarInteresado = createServerFn({ method: "POST" })
       vendedor_email: vendedor.email,
       etapa: "derivado",
     });
+    const historial = await b.entities.Conversacion.filter({ interesado_id: data.id }, { limit: 200 }).catch(() => ({ items: [] }));
+    const ids = (historial.items || []).map((c) => c.id);
+    if (interesado.conversacion_id && !ids.includes(interesado.conversacion_id)) ids.push(interesado.conversacion_id);
+    if (ids.length) {
+      await b.entities.Conversacion.updateMany({ id: { $in: ids } }, { $set: { vendedor_email: vendedor.email } }).catch(() => null);
+      await b.entities.Mensaje.updateMany({ conversacion_id: { $in: ids } }, { $set: { vendedor_email: vendedor.email } }).catch(() => null);
+    }
     if (interesado.conversacion_id) {
       await b.entities.Conversacion.update(interesado.conversacion_id, {
         estado: "derivada",
         derivada: true,
         vendedor_email: vendedor.email,
       }).catch(() => null);
-      await b.entities.Mensaje.updateMany(
-        { conversacion_id: interesado.conversacion_id },
-        { $set: { vendedor_email: vendedor.email } },
-      ).catch(() => null);
     }
     return actualizado;
   });

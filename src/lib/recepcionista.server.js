@@ -126,8 +126,17 @@ Reglas:
     });
   }
 
+  const vendedorEmail = interesado.vendedor_email || conversacion.vendedor_email || null;
+  if (vendedorEmail && vendedorEmail !== conversacion.vendedor_email) {
+    await base44.entities.Mensaje.updateMany(
+      { conversacion_id: conversacion.id },
+      { $set: { vendedor_email: vendedorEmail } },
+    ).catch(() => null);
+  }
+
   const actualizada = await base44.entities.Conversacion.update(conversacion.id, {
     interesado_id: interesado.id,
+    vendedor_email: vendedorEmail || undefined,
     ultimo_mensaje: contenido,
     ultima_actividad: new Date().toISOString(),
     intencion: respuesta?.intencion || "otro",

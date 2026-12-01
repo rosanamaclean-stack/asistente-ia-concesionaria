@@ -8,9 +8,10 @@ import { hace } from "@/lib/formato";
 
 export const Route = createFileRoute("/_authed/conversaciones/")({
   ssr: false,
-  validateSearch: (s) => ({ canal: s.canal }),
-  loaderDeps: ({ search }) => ({ canal: search.canal }),
-  loader: ({ deps }) => listConversaciones({ data: { canal: deps.canal } }),
+  validateSearch: (s) => ({ canal: s.canal, interesado: s.interesado }),
+  loaderDeps: ({ search }) => ({ canal: search.canal, interesado: search.interesado }),
+  loader: ({ deps }) =>
+    listConversaciones({ data: { canal: deps.canal, interesado: deps.interesado } }),
   head: () => ({ meta: [{ title: "Conversaciones · Recepción IA" }] }),
   component: ConversacionesPage,
 });
@@ -24,7 +25,7 @@ const FILTROS = [
 
 function ConversacionesPage() {
   const conversaciones = Route.useLoaderData();
-  const { canal } = Route.useSearch();
+  const { canal, interesado } = Route.useSearch();
 
   return (
     <div>
@@ -51,6 +52,15 @@ function ConversacionesPage() {
           );
         })}
       </div>
+
+      {interesado && (
+        <div className="mb-4 flex items-center gap-2 rounded-lg bg-muted/60 px-3 py-2 text-sm text-muted-foreground">
+          Mostrando el historial completo de un interesado.
+          <Link to="/conversaciones" search={{ canal }} className="font-medium text-accent hover:underline">
+            Ver todas
+          </Link>
+        </div>
+      )}
 
       {conversaciones.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border bg-card/50 px-6 py-16 text-center">

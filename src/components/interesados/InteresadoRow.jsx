@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { MessagesSquare, Pencil, UserCheck } from "lucide-react";
+import { History, MessagesSquare, Pencil, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CanalBadge, EtapaBadge, NivelBadge } from "@/components/common/Badges";
 import { hace, pesos } from "@/lib/formato";
@@ -37,6 +37,11 @@ export default function InteresadoRow({ lead, onEditar, onDerivar }) {
             </Link>
           </Button>
         )}
+        <Button asChild variant="ghost" size="icon" title="Ver todas sus conversaciones">
+          <Link to="/conversaciones" search={{ interesado: lead.id }}>
+            <History className="h-4 w-4" />
+          </Link>
+        </Button>
         <Button variant="ghost" size="icon" onClick={() => onEditar(lead)} title="Editar">
           <Pencil className="h-4 w-4" />
         </Button>

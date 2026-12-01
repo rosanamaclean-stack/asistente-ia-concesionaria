@@ -3,7 +3,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { useRouter } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Loader2, UserCheck, Bike, Wallet, CalendarRange, Building2 } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Loader2, UserCheck, Bike, Wallet, CalendarRange, Building2, History } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { EtapaBadge, NivelBadge } from "@/components/common/Badges";
@@ -84,6 +85,14 @@ export default function LeadSidebar({ interesado, vendedores }) {
           </div>
         )}
       </div>
+
+      <Link
+        to="/conversaciones"
+        search={{ interesado: interesado.id }}
+        className="flex items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 py-3 text-sm font-medium shadow-sm transition-colors hover:bg-muted"
+      >
+        <History className="h-4 w-4" /> Ver todas sus conversaciones
+      </Link>
 
       <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
         <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">Derivar a un vendedor</p>
