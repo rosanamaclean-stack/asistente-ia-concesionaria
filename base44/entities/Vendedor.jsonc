@@ -39,16 +39,13 @@
     "read": {
       "$or": [
         {
-          "data.email": "{{user.email}}"
-        },
-        {
           "user_condition": {
             "role": "admin"
           }
         },
         {
           "user_condition": {
-            "data.rol_equipo": "administrador"
+            "role": "user"
           }
         }
       ]
@@ -62,7 +59,7 @@
         },
         {
           "user_condition": {
-            "data.rol_equipo": "administrador"
+            "role": "user"
           }
         }
       ]
@@ -76,7 +73,7 @@
         },
         {
           "user_condition": {
-            "data.rol_equipo": "administrador"
+            "role": "user"
           }
         }
       ]
@@ -90,7 +87,7 @@
         },
         {
           "user_condition": {
-            "data.rol_equipo": "administrador"
+            "role": "user"
           }
         }
       ]
