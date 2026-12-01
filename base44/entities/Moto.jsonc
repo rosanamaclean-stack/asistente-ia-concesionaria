@@ -79,6 +79,11 @@
           "user_condition": {
             "role": "admin"
           }
+        },
+        {
+          "user_condition": {
+            "data.rol_equipo": "administrador"
+          }
         }
       ]
     },
@@ -90,6 +95,11 @@
         {
           "user_condition": {
             "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "data.rol_equipo": "administrador"
           }
         }
       ]
@@ -103,13 +113,27 @@
           "user_condition": {
             "role": "admin"
           }
+        },
+        {
+          "user_condition": {
+            "data.rol_equipo": "administrador"
+          }
         }
       ]
     },
     "delete": {
-      "user_condition": {
-        "role": "admin"
-      }
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "data.rol_equipo": "administrador"
+          }
+        }
+      ]
     }
   }
 }
