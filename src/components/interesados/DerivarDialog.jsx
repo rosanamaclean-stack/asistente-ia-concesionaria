@@ -22,7 +22,7 @@ export default function DerivarDialog({ lead, vendedores, open, onOpenChange }) 
       setVendedor("");
       await router.invalidate();
     },
-    onError: () => toast.error("No se pudo derivar. Probá de nuevo."),
+    onError: (error) => toast.error(error?.message || "No se pudo derivar. Probá de nuevo."),
   });
 
   return (

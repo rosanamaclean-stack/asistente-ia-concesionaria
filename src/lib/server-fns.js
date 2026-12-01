@@ -150,13 +150,25 @@ export const derivarInteresado = createServerFn({ method: "POST" })
       b.entities.Interesado.get(data.id),
       b.entities.Vendedor.get(data.vendedor_id),
     ]);
+    if (!vendedor.email) {
+      throw new Error("Cargá el email del vendedor en Equipo para que pueda ver su trabajo.");
+    }
     const actualizado = await b.entities.Interesado.update(data.id, {
       vendedor_id: vendedor.id,
       vendedor_nombre: vendedor.nombre,
+      vendedor_email: vendedor.email,
       etapa: "derivado",
     });
     if (interesado.conversacion_id) {
-      await b.entities.Conversacion.update(interesado.conversacion_id, { estado: "derivada", derivada: true }).catch(() => null);
+      await b.entities.Conversacion.update(interesado.conversacion_id, {
+        estado: "derivada",
+        derivada: true,
+        vendedor_email: vendedor.email,
+      }).catch(() => null);
+      await b.entities.Mensaje.updateMany(
+        { conversacion_id: interesado.conversacion_id },
+        { $set: { vendedor_email: vendedor.email } },
+      ).catch(() => null);
     }
     return actualizado;
   });

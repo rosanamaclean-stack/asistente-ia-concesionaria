@@ -46,8 +46,11 @@ export default function VendedorFormDialog({ vendedor, open, onOpenChange }) {
             <Input value={form.nombre} onChange={set("nombre")} placeholder="Sofía Aguirre" />
           </div>
           <div>
-            <Label className="mb-1.5 block text-sm">Email</Label>
+            <Label className="mb-1.5 block text-sm">Email de acceso</Label>
             <Input value={form.email} onChange={set("email")} placeholder="sofia@motosdelsur.com.ar" />
+            <p className="mt-1 text-xs text-muted-foreground">
+              El mismo email con el que la persona inicia sesión: así ve sólo sus interesados.
+            </p>
           </div>
           <div>
             <Label className="mb-1.5 block text-sm">Teléfono</Label>

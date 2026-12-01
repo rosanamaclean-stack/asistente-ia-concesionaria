@@ -31,6 +31,11 @@ function EquipoPage() {
         }
       />
 
+      <div className="mb-4 rounded-xl border border-border bg-muted/40 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+        El administrador ve todas las conversaciones e interesados. Cada vendedor inicia sesión con su email de acceso y
+        ve únicamente los interesados y chats que se le derivan.
+      </div>
+
       {vendedores.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border bg-card/50 px-6 py-16 text-center">
           <UserCog className="mx-auto h-8 w-8 text-muted-foreground" />
