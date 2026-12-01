@@ -73,16 +73,13 @@
     "read": {
       "$or": [
         {
-          "created_by_id": "{{user.id}}"
-        },
-        {
           "user_condition": {
             "role": "admin"
           }
         },
         {
           "user_condition": {
-            "data.rol_equipo": "administrador"
+            "role": "user"
           }
         }
       ]
@@ -90,16 +87,13 @@
     "create": {
       "$or": [
         {
-          "created_by_id": "{{user.id}}"
-        },
-        {
           "user_condition": {
             "role": "admin"
           }
         },
         {
           "user_condition": {
-            "data.rol_equipo": "administrador"
+            "role": "user"
           }
         }
       ]
@@ -107,16 +101,13 @@
     "update": {
       "$or": [
         {
-          "created_by_id": "{{user.id}}"
-        },
-        {
           "user_condition": {
             "role": "admin"
           }
         },
         {
           "user_condition": {
-            "data.rol_equipo": "administrador"
+            "role": "user"
           }
         }
       ]
@@ -130,7 +121,7 @@
         },
         {
           "user_condition": {
-            "data.rol_equipo": "administrador"
+            "role": "user"
           }
         }
       ]
