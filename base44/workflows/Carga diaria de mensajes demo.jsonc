@@ -1,0 +1,46 @@
+{
+  "description": "Carga cada ma\u00f1ana conversaciones, mensajes e interesados de ejemplo para que el panel tenga datos del d\u00eda.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 8 * * *",
+      "one_time_date": null,
+      "timezone": "America/Buenos_Aires",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "carga_diaria_mensajes_demo",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "cargar_mensajes": {
+          "call": "invoke_server_route",
+          "with": {
+            "path": "/api/demo-mensajes",
+            "method": "POST",
+            "body": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Cargar mensajes del d\u00eda",
+            "description": "Conversaciones e interesados de ejemplo"
+          }
+        }
+      }
+    ]
+  },
+  "name": "Carga diaria de mensajes demo"
+}
