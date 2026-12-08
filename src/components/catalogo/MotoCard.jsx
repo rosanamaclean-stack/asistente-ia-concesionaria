@@ -14,7 +14,7 @@ export default function MotoCard({ moto, onEditar, onEliminar }) {
         </div>
         <Badge
           variant="outline"
-          className={`border-0 ${sinStock ? "bg-muted text-muted-foreground" : "bg-emerald-500/10 text-emerald-600"}`}
+          className={`border-0 ${sinStock ? "bg-muted text-muted-foreground" : "bg-primary/15 text-primary"}`}
         >
           {sinStock ? "Sin stock" : `${moto.stock} en stock`}
         </Badge>
@@ -25,7 +25,7 @@ export default function MotoCard({ moto, onEditar, onEliminar }) {
         {[moto.tipo, moto.cilindrada ? `${moto.cilindrada}cc` : null, moto.anio].filter(Boolean).join(" · ")}
       </div>
 
-      <p className="mt-3 font-heading text-xl font-semibold">{pesos(moto.precio)}</p>
+      <p className="mt-3 font-display text-2xl font-bold text-primary">{pesos(moto.precio)}</p>
       <p className="text-xs text-muted-foreground">
         {moto.cuotas
           ? `${moto.cuotas} cuotas de ${pesos(moto.cuota_mensual)} · anticipo ${pesos(moto.anticipo)}`

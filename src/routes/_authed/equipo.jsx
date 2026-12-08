@@ -71,7 +71,7 @@ function EquipoPage() {
                   >
                     {v.rol === "administrador" ? "Administrador" : "Vendedor"}
                   </Badge>
-                  <Badge variant="outline" className={`border-0 ${v.activo ? "bg-emerald-500/10 text-emerald-600" : "bg-muted text-muted-foreground"}`}>
+                  <Badge variant="outline" className={`border-0 ${v.activo ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"}`}>
                     {v.activo ? "Activo" : "Inactivo"}
                   </Badge>
                 </div>

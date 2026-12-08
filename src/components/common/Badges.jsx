@@ -1,30 +1,30 @@
 import { Badge } from "@/components/ui/badge";
 
 const CANAL = {
-  whatsapp: { label: "WhatsApp", clase: "bg-chart-3/15 text-chart-3" },
-  instagram: { label: "Instagram", clase: "bg-chart-4/15 text-chart-4" },
-  facebook: { label: "Facebook", clase: "bg-chart-2/15 text-chart-2" },
+  whatsapp: { label: "WhatsApp", clase: "bg-primary/15 text-primary" },
+  instagram: { label: "Instagram", clase: "bg-secondary text-foreground" },
+  facebook: { label: "Facebook", clase: "bg-muted text-muted-foreground" },
 };
 
 const ETAPA = {
-  nuevo: { label: "Nuevo", clase: "bg-blue-500/10 text-blue-600" },
-  calificado: { label: "Calificado", clase: "bg-purple-500/10 text-purple-600" },
-  derivado: { label: "Derivado", clase: "bg-amber-500/15 text-amber-700" },
-  negociacion: { label: "Negociación", clase: "bg-pink-500/10 text-pink-600" },
-  ganado: { label: "Ganado", clase: "bg-emerald-500/10 text-emerald-600" },
+  nuevo: { label: "Nuevo", clase: "bg-muted text-muted-foreground" },
+  calificado: { label: "Calificado", clase: "bg-secondary text-foreground" },
+  derivado: { label: "Derivado", clase: "bg-primary/15 text-primary" },
+  negociacion: { label: "Negociación", clase: "bg-primary/25 text-primary" },
+  ganado: { label: "Ganado", clase: "bg-primary text-primary-foreground" },
   perdido: { label: "Perdido", clase: "bg-muted text-muted-foreground" },
 };
 
 const NIVEL = {
   frio: { label: "Interés bajo", clase: "bg-muted text-muted-foreground" },
-  tibio: { label: "Interés medio", clase: "bg-amber-500/15 text-amber-700" },
-  caliente: { label: "Interés alto", clase: "bg-destructive/10 text-destructive" },
+  tibio: { label: "Interés medio", clase: "bg-secondary text-foreground" },
+  caliente: { label: "Interés alto", clase: "bg-primary text-primary-foreground" },
 };
 
 const ESTADO = {
-  abierta: { label: "Abierta", clase: "bg-blue-500/10 text-blue-600" },
-  esperando: { label: "Esperando", clase: "bg-amber-500/15 text-amber-700" },
-  derivada: { label: "Derivada", clase: "bg-purple-500/10 text-purple-600" },
+  abierta: { label: "Abierta", clase: "bg-primary/15 text-primary" },
+  esperando: { label: "Esperando", clase: "bg-secondary text-foreground" },
+  derivada: { label: "Derivada", clase: "bg-primary text-primary-foreground" },
   cerrada: { label: "Cerrada", clase: "bg-muted text-muted-foreground" },
 };
 

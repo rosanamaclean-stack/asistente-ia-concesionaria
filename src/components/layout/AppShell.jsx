@@ -3,6 +3,9 @@ import { LayoutDashboard, MessagesSquare, Users, Bike, UserCog, LogOut, Menu, X,
 import { useState } from "react";
 import { useAuth } from "@/lib/AuthContext";
 import { Button } from "@/components/ui/button";
+import { Image } from "@/components/ui/image";
+import { SpeedLines } from "@/components/brand/Decor";
+import { ESLOGAN, LOGO_URL } from "@/lib/marca";
 
 const NAV = [
   { label: "Panel", to: "/", icon: LayoutDashboard, exact: true },
@@ -36,7 +39,7 @@ export default function AppShell({ children, acceso }) {
                 : "text-sidebar-foreground/70 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground"
             }`}
           >
-            <item.icon className={`h-[18px] w-[18px] ${active ? "text-accent" : ""}`} />
+            <item.icon className={`h-[18px] w-[18px] ${active ? "text-primary" : ""}`} />
             {item.label}
           </Link>
         );
@@ -49,15 +52,9 @@ export default function AppShell({ children, acceso }) {
       {/* Sidebar desktop */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-sidebar lg:flex">
         <div className="px-6 pb-6 pt-7">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent">
-              <Bike className="h-5 w-5 text-accent-foreground" />
-            </div>
-            <div>
-              <p className="font-heading text-sm font-semibold leading-tight text-sidebar-foreground">Motos del Sur</p>
-              <p className="text-[11px] text-sidebar-foreground/50">Recepción IA</p>
-            </div>
-          </div>
+          <Image src={LOGO_URL} alt="Motos del Sur" fittingType="contain" className="h-14 w-auto" />
+          <SpeedLines className="mt-3 h-2.5 w-16 text-primary" />
+          <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-sidebar-foreground/50">{ESLOGAN}</p>
         </div>
         {nav}
         <div className="border-t border-sidebar-border p-3">
@@ -79,12 +76,7 @@ export default function AppShell({ children, acceso }) {
 
       {/* Topbar mobile */}
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-card px-4 py-3 lg:hidden">
-        <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent">
-            <Bike className="h-4 w-4 text-accent-foreground" />
-          </div>
-          <span className="font-heading text-sm font-semibold">Motos del Sur</span>
-        </div>
+        <Image src={LOGO_URL} alt="Motos del Sur" fittingType="contain" className="h-9 w-auto" />
         <Button variant="ghost" size="icon" onClick={() => setOpen((v) => !v)} aria-label="Menú">
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </Button>
