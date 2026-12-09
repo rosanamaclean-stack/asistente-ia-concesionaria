@@ -1,5 +1,10 @@
-export const pesos = (n) =>
-  n === null || n === undefined || n === "" ? "—" : `$${Number(n).toLocaleString("es-AR")}`;
+// Formato propio (sin toLocaleString) para que servidor y navegador coincidan.
+export const pesos = (n) => {
+  if (n === null || n === undefined || n === "") return "—";
+  const [entero, decimales] = Number(n).toFixed(2).split(".");
+  const conMiles = entero.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return `$${decimales === "00" ? conMiles : `${conMiles},${decimales}`}`;
+};
 
 export function hace(iso) {
   if (!iso) return "—";

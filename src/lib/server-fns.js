@@ -327,15 +327,24 @@ export const getDemoPanel = createServerFn({ method: "GET" }).handler(async ({ c
       return acc;
     }, {});
 
+  const horaBA = (fecha) =>
+    Number(
+      new Intl.DateTimeFormat("en-GB", {
+        timeZone: "America/Buenos_Aires",
+        hour: "2-digit",
+        hourCycle: "h23",
+      }).format(fecha),
+    );
+
   const porHora = [];
   for (let i = 23; i >= 0; i--) {
-    const h = new Date(ahora.getTime() - i * 3600 * 1000);
-    porHora.push({ hora: `${String(h.getHours()).padStart(2, "0")}:00`, clave: h.getHours(), mensajes: 0 });
+    const clave = (horaBA(ahora) - i + 24) % 24;
+    porHora.push({ hora: `${String(clave).padStart(2, "0")}:00`, clave, mensajes: 0 });
   }
   mensajes.forEach((m) => {
     const f = new Date(m.fecha);
     if (Number.isNaN(f.getTime())) return;
-    const slot = porHora.find((h) => h.clave === f.getHours());
+    const slot = porHora.find((h) => h.clave === horaBA(f));
     if (slot) slot.mensajes += 1;
   });
 

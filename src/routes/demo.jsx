@@ -5,6 +5,8 @@ import DemoPanel from "@/components/demo/DemoPanel";
 import { getDemoPanel } from "@/lib/server-fns";
 
 export const Route = createFileRoute("/demo")({
+  // Usa la foto que arma el servidor: evita recalcular métricas en el navegador.
+  staleTime: 5 * 60 * 1000,
   loader: () => getDemoPanel(),
   head: () => ({
     meta: [

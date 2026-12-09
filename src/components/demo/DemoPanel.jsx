@@ -20,7 +20,7 @@ export default function DemoPanel({ data }) {
       />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiCard label="Contactos hoy" value={data.contactos.hoy} hint={`${data.contactos.semana} interesados registrados`} icon={Users} />
+        <KpiCard label="Contactos hoy" value={data.contactos.hoy} hint={`${data.contactos.total} interesados registrados`} icon={Users} />
         <KpiCard label="Mensajes hoy" value={data.mensajes.hoy} hint="Atendidos 24x7 sin espera" icon={MessageSquare} accent />
         <KpiCard label="Tiempo de respuesta" value={data.respuestaPromedio} hint="Antes: 2 a 4 horas" icon={Timer} />
         <KpiCard label="Resueltas por IA" value={`${pct}%`} hint={`${data.resueltas.derivadas} derivadas a vendedores`} icon={Sparkles} />
