@@ -98,6 +98,10 @@
     },
     "conversacion_id": {
       "type": "string"
+    },
+    "demo": {
+      "type": "boolean",
+      "default": false
     }
   },
   "required": [

@@ -296,3 +296,95 @@ export const getPanel = createServerFn({ method: "GET" }).middleware([requireUse
     seguimientos: seguimientos.items || [],
   };
 });
+
+/* ---------------- Demo pública (sin registro) ---------------- */
+
+const CANAL_NOMBRE = { whatsapp: "WhatsApp", instagram: "Instagram", facebook: "Facebook" };
+const INTENCION_NOMBRE = { precio: "Precio", cuotas: "Cuotas", colores: "Colores", stock: "Stock", ficha: "Ficha técnica", otro: "Otras" };
+
+export const getDemoPanel = createServerFn({ method: "GET" }).handler(async ({ context }) => {
+  const b = context.getBase44().asServiceRole;
+  const ahora = new Date();
+  const diaLocal = ahora.toLocaleDateString("en-CA", { timeZone: "America/Buenos_Aires" });
+  const inicioDia = new Date(`${diaLocal}T00:00:00-03:00`);
+  const hace24 = new Date(ahora.getTime() - 24 * 3600 * 1000);
+
+  const [convPage, mensajePage, leadPage] = await Promise.all([
+    b.entities.Conversacion.filter({ demo: true }, { sort: "-ultima_actividad", limit: 100 }),
+    b.entities.Mensaje.filter({ demo: true, fecha: { $gte: hace24.toISOString() } }, { sort: "fecha", limit: 500 }),
+    b.entities.Interesado.filter({ demo: true }, { sort: "-fecha_contacto", limit: 100 }),
+  ]);
+
+  const conversaciones = convPage.items || [];
+  const mensajes = mensajePage.items || [];
+  const leads = leadPage.items || [];
+
+  const abierto = (l) => !["ganado", "perdido"].includes(l.etapa);
+  const contar = (lista, campo) =>
+    lista.reduce((acc, x) => {
+      const k = x[campo] || "otro";
+      acc[k] = (acc[k] || 0) + 1;
+      return acc;
+    }, {});
+
+  const porHora = [];
+  for (let i = 23; i >= 0; i--) {
+    const h = new Date(ahora.getTime() - i * 3600 * 1000);
+    porHora.push({ hora: `${String(h.getHours()).padStart(2, "0")}:00`, clave: h.getHours(), mensajes: 0 });
+  }
+  mensajes.forEach((m) => {
+    const f = new Date(m.fecha);
+    if (Number.isNaN(f.getTime())) return;
+    const slot = porHora.find((h) => h.clave === f.getHours());
+    if (slot) slot.mensajes += 1;
+  });
+
+  const etapas = contar(leads, "etapa");
+  const canales = contar(conversaciones, "canal");
+  const intenciones = contar(mensajes.filter((m) => m.autor === "cliente"), "intencion");
+  const esperas = mensajes.map((m) => Number(m.espera_segundos)).filter((n) => Number.isFinite(n) && n > 0);
+  const promedioSeg = esperas.length ? Math.round(esperas.reduce((a, v) => a + v, 0) / esperas.length) : 0;
+
+  return {
+    contactos: { hoy: leads.filter((l) => l.fecha_contacto && new Date(l.fecha_contacto) >= inicioDia).length, total: leads.length },
+    mensajes: { hoy: mensajes.length, porHora: porHora.map(({ hora, mensajes: total }) => ({ hora, mensajes: total })) },
+    respuestaPromedio: promedioSeg >= 60 ? `${Math.round(promedioSeg / 60)} min` : `${promedioSeg} s`,
+    resueltas: {
+      resueltas: conversaciones.filter((c) => c.resuelta).length,
+      derivadas: conversaciones.filter((c) => c.derivada).length,
+    },
+    canales: Object.entries(canales).map(([k, v]) => ({ name: CANAL_NOMBRE[k] || k, value: v })),
+    conversion: [
+      { label: "Contactos", value: leads.length },
+      {
+        label: "Calificados",
+        value: ["calificado", "derivado", "negociacion", "ganado"].reduce((s, k) => s + (etapas[k] || 0), 0),
+      },
+      {
+        label: "Derivados a vendedor",
+        value: ["derivado", "negociacion", "ganado"].reduce((s, k) => s + (etapas[k] || 0), 0),
+      },
+      { label: "Ventas cerradas", value: etapas.ganado || 0 },
+    ],
+    intenciones: Object.entries(intenciones)
+      .map(([k, v]) => ({ intencion: INTENCION_NOMBRE[k] || k, total: v }))
+      .sort((a, b2) => b2.total - a.total)
+      .slice(0, 5),
+    recientes: conversaciones.slice(0, 6).map((c) => ({
+      id: c.id,
+      canal: c.canal,
+      nombre: c.contacto_nombre || "Contacto",
+      ultimo_mensaje: c.ultimo_mensaje || "",
+      estado: c.estado,
+    })),
+    calientes: leads.filter((l) => l.nivel_interes === "caliente" && abierto(l)).slice(0, 4).map((l) => ({
+      id: l.id,
+      nombre: l.nombre,
+      canal: l.canal,
+      nivel_interes: l.nivel_interes,
+      modelo_interes: l.modelo_interes,
+      presupuesto: l.presupuesto,
+      plazo_meses: l.plazo_meses,
+    })),
+  };
+});

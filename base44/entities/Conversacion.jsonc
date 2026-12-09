@@ -59,6 +59,10 @@
     "derivada": {
       "type": "boolean",
       "default": false
+    },
+    "demo": {
+      "type": "boolean",
+      "default": false
     }
   },
   "required": [

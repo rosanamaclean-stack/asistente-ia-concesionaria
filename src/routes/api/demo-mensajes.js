@@ -190,6 +190,7 @@ export const Route = createFileRoute("/api/demo-mensajes")({
 
         const creadas = await b.entities.Conversacion.bulkCreate(
           elegidos.map((e, i) => ({
+            demo: true,
             canal: e.canal,
             contacto_nombre: e.nombre,
             contacto_handle: e.handle,
@@ -210,6 +211,7 @@ export const Route = createFileRoute("/api/demo-mensajes")({
           e.mensajes.forEach(([contenido, intencion, espera], j) => {
             const autor = j % 2 === 0 ? "cliente" : "ia";
             mensajes.push({
+              demo: true,
               conversacion_id: c.id,
               vendedor_email: c.vendedor_email || undefined,
               autor,
@@ -225,6 +227,7 @@ export const Route = createFileRoute("/api/demo-mensajes")({
 
         const interesados = await b.entities.Interesado.bulkCreate(
           elegidos.map((e, i) => ({
+            demo: true,
             nombre: e.nombre,
             telefono: e.handle,
             canal: e.canal,

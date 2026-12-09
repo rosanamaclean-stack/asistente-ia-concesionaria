@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { Lock, LogIn, Mail } from "lucide-react";
 import { useState } from "react";
 import { AuthLayout } from "@/components/auth/AuthLayout";
@@ -74,6 +75,12 @@ export function LoginPage() {
         <AuthLink to="/register" returnTo={returnTo}>
           Create one
         </AuthLink>
+      </p>
+      <p className="mt-3 text-center text-sm text-muted-foreground">
+        ¿Solo querés ver cómo funciona?{" "}
+        <Link to="/demo" className="font-medium text-primary hover:underline">
+          Entrá a la demo sin registro
+        </Link>
       </p>
     </AuthLayout>
   );
